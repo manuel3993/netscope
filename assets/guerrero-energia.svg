@@ -1,0 +1,53 @@
+<svg width="900" height="620" viewBox="0 0 900 620" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="120" y1="60" x2="760" y2="590" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#24114A"/>
+      <stop offset="1" stop-color="#110C29"/>
+    </linearGradient>
+    <radialGradient id="aura" cx="0" cy="0" r="1" gradientTransform="translate(445 292) rotate(90) scale(236 196)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF7B3" stop-opacity=".95"/>
+      <stop offset=".27" stop-color="#FFCB65" stop-opacity=".82"/>
+      <stop offset=".64" stop-color="#B581FF" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#6B4CE6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="suit" x1="366" y1="300" x2="532" y2="498" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#282640"/>
+      <stop offset="1" stop-color="#111323"/>
+    </linearGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+  <rect width="900" height="620" fill="url(#sky)"/>
+  <circle cx="445" cy="292" r="255" fill="url(#aura)"/>
+  <g opacity=".7" filter="url(#blur)">
+    <path d="M103 519C216 395 205 210 356 96" stroke="#B283FF" stroke-width="16" stroke-linecap="round"/>
+    <path d="M785 532C644 402 673 211 529 70" stroke="#FFCE68" stroke-width="13" stroke-linecap="round"/>
+    <path d="M235 589C308 467 242 349 327 253" stroke="#88BFFF" stroke-width="9" stroke-linecap="round"/>
+  </g>
+  <g opacity=".85">
+    <path d="M190 143L207 207L152 225L213 240" stroke="#E8D9FF" stroke-width="4"/>
+    <path d="M687 155L706 208L662 235L718 228" stroke="#FFE8A2" stroke-width="4"/>
+    <path d="M166 392L199 419L174 450" stroke="#AE8DFF" stroke-width="4"/>
+  </g>
+  <g>
+    <path d="M431 142L458 95L465 147L499 105L493 161L536 129L513 183L551 178L512 218L448 213L398 184L429 169L395 135L431 142Z" fill="#252137"/>
+    <circle cx="454" cy="191" r="51" fill="#D9A279"/>
+    <path d="M416 190C435 175 473 174 496 191" stroke="#3A2733" stroke-width="8" stroke-linecap="round"/>
+    <path d="M445 210L465 210" stroke="#3A2733" stroke-width="5" stroke-linecap="round"/>
+    <path d="M421 235C444 249 473 249 492 233" stroke="#8C4D4F" stroke-width="5" stroke-linecap="round"/>
+    <path d="M407 250C432 273 483 271 509 246L536 316L502 350L450 332L399 351L367 316L407 250Z" fill="url(#suit)"/>
+    <path d="M415 263L452 296L492 260L510 294L450 331L390 292L415 263Z" fill="#F4B84E"/>
+    <path d="M368 294L297 356L257 472L302 485L349 394L406 351L368 294Z" fill="#22283C"/>
+    <path d="M530 290L602 353L649 465L605 483L559 390L499 348L530 290Z" fill="#22283C"/>
+    <path d="M258 467L235 512L287 527L310 485L258 467Z" fill="#D9A279"/>
+    <path d="M647 460L670 504L619 523L598 483L647 460Z" fill="#D9A279"/>
+    <path d="M398 344L347 468L321 574L391 574L438 426L451 375L398 344Z" fill="#1B1D31"/>
+    <path d="M504 344L552 466L584 574L514 574L471 426L451 375L504 344Z" fill="#1B1D31"/>
+    <path d="M315 574H401" stroke="#F4B84E" stroke-width="10" stroke-linecap="round"/>
+    <path d="M501 574H590" stroke="#F4B84E" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <g opacity=".92">
+    <path d="M86 558C176 464 285 484 348 420" stroke="#C79FFF" stroke-width="5" stroke-linecap="round"/>
+    <path d="M813 540C707 463 627 466 558 405" stroke="#FFDD8A" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <text x="450" y="582" text-anchor="middle" fill="#FFF6D2" font-family="Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="5">ENTRENA TU CALMA</text>
+</svg>

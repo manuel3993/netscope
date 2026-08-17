@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Una experiencia visual para registrar cómo te sientes." />
+    <title>Mi pulso emocional</title>
+    <style>
+      :root {
+        --ink: #f8f7ff;
+        --muted: #c8c7d9;
+        --accent: #a78bfa;
+        --accent-rgb: 167, 139, 250;
+        --background: #151223;
+        --background-2: #241a3d;
+        --card: rgba(30, 26, 48, 0.72);
+        --border: rgba(255, 255, 255, 0.12);
+        --shadow: rgba(3, 1, 10, 0.36);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        overflow-x: hidden;
+        color: var(--ink);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: radial-gradient(circle at 18% 15%, rgba(var(--accent-rgb), 0.25), transparent 30%),
+          radial-gradient(circle at 82% 82%, rgba(var(--accent-rgb), 0.18), transparent 33%),
+          linear-gradient(135deg, var(--background), var(--background-2));
+        transition: background 700ms ease;
+      }
+
+      .orb {
+        position: fixed;
+        z-index: -1;
+        width: 34rem;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        opacity: 0.16;
+        filter: blur(2px);
+        background: var(--accent);
+        animation: drift 13s ease-in-out infinite alternate;
+      }
+      .orb.one { top: -13rem; left: -10rem; }
+      .orb.two { right: -12rem; bottom: -15rem; animation-delay: -7s; }
+      @keyframes drift { to { transform: translate(3rem, 2rem) scale(1.14); } }
+
+      main { width: min(100% - 2rem, 68rem); margin: 0 auto; padding: 2.25rem 0 3rem; }
+      .topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+      .brand { display: flex; align-items: center; gap: .65rem; font-weight: 750; letter-spacing: -.02em; }
+      .brand-mark { display: grid; width: 2.2rem; height: 2.2rem; place-items: center; border: 1px solid var(--border); border-radius: 50%; color: var(--accent); background: rgba(255,255,255,.07); }
+      .date { color: var(--muted); font-size: .9rem; }
+
+      .intro { max-width: 44rem; margin: 6rem auto 2.75rem; text-align: center; }
+      .eyebrow { margin: 0 0 .9rem; color: var(--accent); font-size: .76rem; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+      h1 { max-width: 13ch; margin: 0 auto; font-size: clamp(2.45rem, 7vw, 5.2rem); line-height: .98; letter-spacing: -.07em; }
+      .intro p { max-width: 35rem; margin: 1.35rem auto 0; color: var(--muted); font-size: clamp(1rem, 2vw, 1.12rem); line-height: 1.65; }
+
+      .panel { padding: clamp(1.25rem, 4vw, 2.25rem); border: 1px solid var(--border); border-radius: 1.75rem; background: var(--card); box-shadow: 0 1.6rem 4rem var(--shadow); backdrop-filter: blur(18px); }
+      .panel-label { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 1.15rem; color: var(--muted); font-size: .9rem; }
+      .panel-label strong { color: var(--ink); font-size: 1rem; }
+      .moods { display: grid; grid-template-columns: repeat(5, 1fr); gap: .7rem; }
+      .mood {
+        min-height: 7.2rem;
+        padding: .7rem .4rem;
+        border: 1px solid transparent;
+        border-radius: 1.15rem;
+        color: var(--ink);
+        font: inherit;
+        cursor: pointer;
+        background: rgba(255,255,255,.055);
+        transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+      }
+      .mood:hover { transform: translateY(-.25rem); background: rgba(255,255,255,.1); }
+      .mood:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+      .mood.active { border-color: var(--accent); background: rgba(var(--accent-rgb), .18); }
+      .emoji { display: block; margin-bottom: .45rem; font-size: 2.2rem; }
+      .mood span:last-child { font-size: .87rem; font-weight: 650; }
+
+      .details { display: grid; grid-template-columns: 1.25fr .75fr; gap: 1.2rem; margin-top: 1.2rem; }
+      .status-card, .tip-card { padding: 1.35rem; border: 1px solid var(--border); border-radius: 1.25rem; background: rgba(255,255,255,.045); }
+      .status-line { display: flex; align-items: center; gap: .75rem; }
+      .status-emoji { font-size: 2rem; }
+      .status-card h2 { margin: 0; font-size: 1.32rem; letter-spacing: -.035em; }
+      .status-card p, .tip-card p { margin: .45rem 0 0; color: var(--muted); line-height: 1.5; font-size: .94rem; }
+      .meter { height: .6rem; margin-top: 1.25rem; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.11); }
+      .meter-fill { width: 45%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), rgba(255,255,255,.95)); transition: width 500ms cubic-bezier(.2,.85,.35,1); }
+      .meter-copy { display: flex; justify-content: space-between; margin-top: .55rem; color: var(--muted); font-size: .77rem; }
+      .tip-icon { display: grid; width: 2.2rem; height: 2.2rem; place-items: center; border-radius: .7rem; color: var(--accent); background: rgba(var(--accent-rgb), .16); }
+      .tip-card h3 { margin: .8rem 0 0; font-size: 1rem; }
+
+      .actions { display: flex; justify-content: center; gap: .75rem; margin-top: 1.4rem; }
+      .button { padding: .8rem 1.05rem; border: 0; border-radius: .8rem; color: #151223; font: inherit; font-weight: 750; cursor: pointer; background: var(--accent); box-shadow: 0 .65rem 1.5rem rgba(var(--accent-rgb), .22); transition: transform 180ms ease, filter 180ms ease; }
+      .button:hover { transform: translateY(-2px); filter: brightness(1.08); }
+      .saved { align-self: center; min-height: 1.2rem; color: var(--muted); font-size: .86rem; }
+
+      .companion { margin-top: 1.2rem; padding: clamp(1.25rem, 4vw, 2rem); border: 1px solid var(--border); border-radius: 1.75rem; background: rgba(19, 17, 34, .46); }
+      .companion-head { display: flex; align-items: start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+      .companion-title { display: flex; align-items: center; gap: .75rem; }
+      .companion-avatar { display: grid; width: 2.7rem; height: 2.7rem; flex: 0 0 auto; place-items: center; border-radius: 1rem; color: #161323; font-size: 1.2rem; background: var(--accent); }
+      .companion h2 { margin: 0; font-size: 1.2rem; letter-spacing: -.035em; }
+      .companion-head p { margin: .18rem 0 0; color: var(--muted); font-size: .84rem; }
+      .safety-note { max-width: 18rem; margin: 0; color: var(--muted); font-size: .72rem; line-height: 1.4; text-align: right; }
+      .chat-log { display: grid; gap: .8rem; max-height: 19rem; min-height: 8.75rem; padding: .25rem .15rem .25rem 0; overflow-y: auto; scrollbar-color: rgba(var(--accent-rgb), .65) transparent; }
+      .message { max-width: min(88%, 34rem); padding: .8rem .95rem; border-radius: 1rem; line-height: 1.48; font-size: .92rem; white-space: pre-wrap; }
+      .message.assistant { justify-self: start; border-bottom-left-radius: .3rem; color: var(--ink); background: rgba(255,255,255,.09); }
+      .message.user { justify-self: end; border-bottom-right-radius: .3rem; color: #151223; background: var(--accent); }
+      .quick-prompts { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+      .prompt { padding: .48rem .7rem; border: 1px solid var(--border); border-radius: 99px; color: var(--muted); font: inherit; font-size: .79rem; cursor: pointer; background: transparent; transition: color 180ms ease, border-color 180ms ease, background 180ms ease; }
+      .prompt:hover { border-color: var(--accent); color: var(--ink); background: rgba(var(--accent-rgb), .12); }
+      .chat-form { display: flex; gap: .6rem; }
+      .chat-input { width: 100%; min-width: 0; padding: .82rem 1rem; border: 1px solid var(--border); border-radius: .85rem; outline: none; color: var(--ink); font: inherit; background: rgba(0,0,0,.14); }
+      .chat-input::placeholder { color: #9d9aac; }
+      .chat-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .16); }
+      .send { padding: .8rem 1rem; border: 0; border-radius: .85rem; color: #151223; font: inherit; font-weight: 800; cursor: pointer; background: var(--accent); }
+      .send:disabled { cursor: wait; opacity: .65; }
+      .crisis { display: none; margin-top: .9rem; padding: .85rem 1rem; border: 1px solid rgba(255, 128, 139, .55); border-radius: .8rem; color: #ffe4e7; font-size: .86rem; line-height: 1.48; background: rgba(151, 40, 59, .3); }
+      .crisis.visible { display: block; }
+      .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+      .wellness { margin-top: 1.2rem; padding: clamp(1.25rem, 4vw, 2rem); border: 1px solid var(--border); border-radius: 1.75rem; background: rgba(19, 17, 34, .46); }
+      .wellness-head { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
+      .wellness h2 { margin: 0; font-size: clamp(1.3rem, 3vw, 1.7rem); letter-spacing: -.045em; }
+      .wellness-head p { max-width: 29rem; margin: .4rem 0 0; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+      .tabs { display: flex; gap: .55rem; margin: 1.35rem 0 1rem; padding-bottom: .25rem; overflow-x: auto; scrollbar-width: none; }
+      .tabs::-webkit-scrollbar { display: none; }
+      .wellness-tab { flex: 0 0 auto; padding: .65rem .9rem; border: 1px solid var(--border); border-radius: .75rem; color: var(--muted); font: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; background: rgba(255,255,255,.04); transition: color 180ms ease, border-color 180ms ease, background 180ms ease; }
+      .wellness-tab:hover, .wellness-tab[aria-selected="true"] { border-color: var(--accent); color: var(--ink); background: rgba(var(--accent-rgb), .16); }
+      .tab-panel { display: none; }
+      .tab-panel.active { display: block; animation: panel-in 240ms ease both; }
+      @keyframes panel-in { from { opacity: 0; transform: translateY(.45rem); } to { opacity: 1; transform: translateY(0); } }
+      .practice { display: grid; grid-template-columns: .9fr 1.1fr; gap: 1.1rem; min-height: 15.5rem; }
+      .practice-visual { display: grid; min-height: 13.5rem; place-items: center; overflow: hidden; border: 1px solid rgba(var(--accent-rgb), .22); border-radius: 1.25rem; background: radial-gradient(circle, rgba(var(--accent-rgb), .22), transparent 61%); }
+      .breath-orb { display: grid; width: 8.8rem; height: 8.8rem; place-items: center; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; text-align: center; background: rgba(var(--accent-rgb), .2); box-shadow: 0 0 0 1.6rem rgba(var(--accent-rgb), .07), 0 0 0 3.2rem rgba(var(--accent-rgb), .035); }
+      .breath-orb.breathing { animation: breathe 6s ease-in-out infinite; }
+      @keyframes breathe { 50% { transform: scale(1.2); box-shadow: 0 0 0 1.8rem rgba(var(--accent-rgb), .1), 0 0 0 3.6rem rgba(var(--accent-rgb), .045); } }
+      .breath-orb strong { display: block; font-size: 1.25rem; }
+      .breath-orb span { display: block; margin-top: .2rem; color: var(--muted); font-size: .72rem; }
+      .practice-copy { align-self: center; }
+      .practice-copy h3 { margin: 0; font-size: 1.35rem; letter-spacing: -.04em; }
+      .practice-copy p { margin: .65rem 0 1.1rem; color: var(--muted); line-height: 1.55; }
+      .steps { display: grid; gap: .5rem; margin: 0 0 1.1rem; padding: 0; list-style: none; }
+      .steps li { display: flex; gap: .6rem; align-items: center; color: var(--muted); font-size: .88rem; }
+      .step-number { display: grid; width: 1.45rem; height: 1.45rem; flex: 0 0 auto; place-items: center; border-radius: 50%; color: #171324; font-size: .72rem; font-weight: 850; background: var(--accent); }
+      .practice-button { padding: .7rem .95rem; border: 0; border-radius: .75rem; color: #171324; font: inherit; font-weight: 800; cursor: pointer; background: var(--accent); }
+      .relax-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+      .relax-card { min-height: 12.3rem; padding: 1.1rem; border: 1px solid var(--border); border-radius: 1.1rem; background: rgba(255,255,255,.045); }
+      .relax-card span { display: grid; width: 2.2rem; height: 2.2rem; place-items: center; border-radius: .7rem; color: var(--accent); background: rgba(var(--accent-rgb), .16); }
+      .relax-card h3 { margin: .9rem 0 .35rem; font-size: 1rem; }
+      .relax-card p { margin: 0; color: var(--muted); font-size: .86rem; line-height: 1.48; }
+      .exercise-list { display: grid; gap: .65rem; }
+      .exercise { display: flex; align-items: center; gap: .9rem; padding: .9rem 1rem; border: 1px solid var(--border); border-radius: .9rem; background: rgba(255,255,255,.04); }
+      .exercise-check { display: grid; width: 1.7rem; height: 1.7rem; flex: 0 0 auto; place-items: center; border: 1px solid var(--accent); border-radius: 50%; color: transparent; background: transparent; }
+      .exercise.done .exercise-check { color: #171324; background: var(--accent); }
+      .exercise h3 { margin: 0; font-size: .96rem; }
+      .exercise p { margin: .18rem 0 0; color: var(--muted); font-size: .82rem; }
+      .exercise-toggle { margin-left: auto; padding: .42rem .65rem; border: 1px solid var(--border); border-radius: .6rem; color: var(--muted); font: inherit; font-size: .77rem; cursor: pointer; background: transparent; }
+      .motivation { display: grid; grid-template-columns: .95fr 1.05fr; align-items: stretch; overflow: hidden; border: 1px solid var(--border); border-radius: 1.25rem; background: rgba(255,255,255,.04); }
+      .motivation-art { width: 100%; min-height: 19rem; object-fit: cover; background: #24143d; }
+      .motivation-copy { align-self: center; padding: clamp(1.25rem, 4vw, 2.4rem); }
+      .motivation-copy .eyebrow { margin-bottom: .7rem; }
+      .motivation-copy h3 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.55rem); line-height: 1; letter-spacing: -.06em; }
+      .motivation-copy p { margin: .9rem 0 1.2rem; color: var(--muted); line-height: 1.55; }
+      .new-quote { padding: .68rem .9rem; border: 1px solid var(--accent); border-radius: .75rem; color: var(--ink); font: inherit; font-weight: 750; cursor: pointer; background: rgba(var(--accent-rgb), .12); }
+
+      @media (max-width: 620px) {
+        main { width: min(100% - 1.25rem, 68rem); padding-top: 1.25rem; }
+        .intro { margin-top: 4.5rem; }
+        .moods { grid-template-columns: repeat(3, 1fr); }
+        .details { grid-template-columns: 1fr; }
+        .companion-head { align-items: flex-start; flex-direction: column; }
+        .safety-note { max-width: none; text-align: left; }
+        .practice, .motivation { grid-template-columns: 1fr; }
+        .relax-cards { grid-template-columns: 1fr; }
+        .motivation-art { min-height: 14rem; max-height: 17rem; }
+        .date { display: none; }
+      }
+      @media (max-width: 380px) { .moods { gap: .45rem; } .mood { min-height: 6.3rem; } }
+    </style>
+  </head>
+  <body>
+    <div class="orb one"></div><div class="orb two"></div>
+    <main>
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark">✦</span> Mi pulso</div>
+        <time class="date" id="today"></time>
+      </header>
+
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">Un momento para ti</p>
+        <h1 id="page-title">¿Cómo se siente tu mundo hoy?</h1>
+        <p>Elige la emoción que mejor te represente. No tienes que arreglar nada ahora: solo notar cómo estás.</p>
+      </section>
+
+      <section class="panel" aria-label="Selector de estado de ánimo">
+        <div class="panel-label"><span>Tu estado actual</span><strong id="mood-name">En calma</strong></div>
+        <div class="moods" role="group" aria-label="Elige una emoción">
+          <button class="mood" type="button" data-name="Con energía" data-emoji="⚡" data-level="72" data-color="#f7bc4e" data-rgb="247,188,78" data-bg="#28200d" data-bg2="#3c260d" data-message="Tu impulso está encendido. Úsalo para algo que te entusiasme."><span class="emoji">⚡</span><span>Energía</span></button>
+          <button class="mood active" type="button" data-name="En calma" data-emoji="☁️" data-level="45" data-color="#a78bfa" data-rgb="167,139,250" data-bg="#151223" data-bg2="#241a3d" data-message="Vas a tu ritmo. Disfruta de este espacio de tranquilidad."><span class="emoji">☁️</span><span>Calma</span></button>
+          <button class="mood" type="button" data-name="Con estrés" data-emoji="🌪️" data-level="88" data-color="#ff7b88" data-rgb="255,123,136" data-bg="#2b111d" data-bg2="#3f1725" data-message="Parece intenso. Prueba respirar profundo cuatro veces, sin prisa."><span class="emoji">🌪️</span><span>Estrés</span></button>
+          <button class="mood" type="button" data-name="Con tristeza" data-emoji="🌧️" data-level="63" data-color="#62b6ef" data-rgb="98,182,239" data-bg="#0e1e31" data-bg2="#15334a" data-message="Sentir esto también está bien. Háblate con la misma amabilidad que a un amigo."><span class="emoji">🌧️</span><span>Tristeza</span></button>
+          <button class="mood" type="button" data-name="Con alegría" data-emoji="☀️" data-level="82" data-color="#ffb747" data-rgb="255,183,71" data-bg="#2a1d09" data-bg2="#41290b" data-message="Qué bonito sentirlo. Guarda un instante de este momento para recordarlo."><span class="emoji">☀️</span><span>Alegría</span></button>
+        </div>
+
+        <div class="details">
+          <article class="status-card" aria-live="polite">
+            <div class="status-line"><span class="status-emoji" id="status-emoji">☁️</span><div><h2 id="status-title">Te sientes en calma</h2><p id="status-text">Vas a tu ritmo. Disfruta de este espacio de tranquilidad.</p></div></div>
+            <div class="meter" aria-label="Intensidad emocional"><div class="meter-fill" id="meter-fill"></div></div>
+            <div class="meter-copy"><span>Intensidad</span><span id="meter-value">45%</span></div>
+          </article>
+          <aside class="tip-card"><div class="tip-icon">♡</div><h3>Pequeño recordatorio</h3><p>Lo que sientes cambia. Escucharte ya es una forma de cuidarte.</p></aside>
+        </div>
+
+        <div class="actions"><button class="button" type="button" id="save-button">Guardar este momento</button><span class="saved" id="saved-message" aria-live="polite"></span></div>
+      </section>
+
+      <section class="companion" aria-labelledby="companion-title">
+        <div class="companion-head">
+          <div class="companion-title"><span class="companion-avatar">✦</span><div><h2 id="companion-title">Lumen, tu espacio para hablar</h2><p>Una conversación breve, cálida y sin juicios.</p></div></div>
+          <p class="safety-note">Lumen es una IA de acompañamiento, no un profesional de salud mental ni un servicio de emergencias.</p>
+        </div>
+        <div class="chat-log" id="chat-log" aria-live="polite" aria-label="Conversación con Lumen">
+          <div class="message assistant">Hola, estoy aquí contigo. Si hoy pesa un poco, puedes contarme qué está pasando o simplemente decirme cómo se siente.</div>
+        </div>
+        <div class="quick-prompts" aria-label="Ideas para iniciar la conversación">
+          <button class="prompt" type="button">Siento mucha angustia</button>
+          <button class="prompt" type="button">Estoy triste y no sé por qué</button>
+          <button class="prompt" type="button">Necesito calmarme un poco</button>
+        </div>
+        <form class="chat-form" id="chat-form">
+          <label class="sr-only" for="chat-input">Escribe cómo te sientes</label>
+          <input class="chat-input" id="chat-input" maxlength="1200" autocomplete="off" placeholder="Escribe lo que estás sintiendo…" required />
+          <button class="send" id="send-button" type="submit">Enviar</button>
+        </form>
+        <div class="crisis" id="crisis-message" role="alert"></div>
+      </section>
+
+      <section class="wellness" aria-labelledby="wellness-title">
+        <div class="wellness-head"><div><p class="eyebrow">Cuida tu energía</p><h2 id="wellness-title">Un espacio para volver a ti</h2><p>Elige una práctica breve según lo que necesites en este momento.</p></div></div>
+        <div class="tabs" role="tablist" aria-label="Prácticas de bienestar">
+          <button class="wellness-tab" type="button" role="tab" id="tab-meditation" aria-selected="true" aria-controls="panel-meditation" data-tab="meditation">Meditación</button>
+          <button class="wellness-tab" type="button" role="tab" id="tab-relax" aria-selected="false" aria-controls="panel-relax" data-tab="relax">Relajación</button>
+          <button class="wellness-tab" type="button" role="tab" id="tab-exercises" aria-selected="false" aria-controls="panel-exercises" data-tab="exercises">Ejercicios</button>
+          <button class="wellness-tab" type="button" role="tab" id="tab-motivation" aria-selected="false" aria-controls="panel-motivation" data-tab="motivation">Motivación</button>
+        </div>
+
+        <div class="tab-panel active" id="panel-meditation" role="tabpanel" aria-labelledby="tab-meditation">
+          <div class="practice">
+            <div class="practice-visual"><div class="breath-orb" id="breath-orb"><div><strong id="breath-title">Respira</strong><span id="breath-count">60 segundos</span></div></div></div>
+            <div class="practice-copy"><h3>Un minuto de presencia</h3><p>No necesitas hacer nada perfecto. Solo volver a tu respiración y permitirte estar aquí.</p><ol class="steps"><li><span class="step-number">1</span>Siéntate cómodo y baja los hombros.</li><li><span class="step-number">2</span>Inhala suave por cuatro segundos.</li><li><span class="step-number">3</span>Exhala lento por seis segundos.</li></ol><button class="practice-button" type="button" id="meditate-button">Comenzar un minuto</button></div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-relax" role="tabpanel" aria-labelledby="tab-relax" hidden>
+          <div class="relax-cards">
+            <article class="relax-card"><span>◌</span><h3>Respiración 4–6</h3><p>Inhala durante cuatro segundos y exhala durante seis. Repite cinco veces.</p></article>
+            <article class="relax-card"><span>⌁</span><h3>Vuelve al cuerpo</h3><p>Apoya ambos pies en el suelo y nombra tres cosas que puedes sentir.</p></article>
+            <article class="relax-card"><span>☾</span><h3>Pausa sensorial</h3><p>Aléjate de las pantallas un minuto. Mira un punto tranquilo y relaja la mandíbula.</p></article>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-exercises" role="tabpanel" aria-labelledby="tab-exercises" hidden>
+          <div class="exercise-list">
+            <article class="exercise"><span class="exercise-check">✓</span><div><h3>Estira el cuello</h3><p>Inclina suavemente la cabeza a cada lado, 15 segundos por lado.</p></div><button class="exercise-toggle" type="button">Hecho</button></article>
+            <article class="exercise"><span class="exercise-check">✓</span><div><h3>Suelta los hombros</h3><p>Súbelos al inhalar, mantenlos dos segundos y suéltalos al exhalar.</p></div><button class="exercise-toggle" type="button">Hecho</button></article>
+            <article class="exercise"><span class="exercise-check">✓</span><div><h3>Camina un poco</h3><p>Da diez pasos lentos, notando el contacto de tus pies con el suelo.</p></div><button class="exercise-toggle" type="button">Hecho</button></article>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-motivation" role="tabpanel" aria-labelledby="tab-motivation" hidden>
+          <div class="motivation">
+            <img class="motivation-art" src="assets/guerrero-energia.svg" alt="Ilustración original de un guerrero rodeado de energía luminosa durante su entrenamiento" />
+            <div class="motivation-copy"><p class="eyebrow">Mensaje de hoy</p><h3 id="quote-text">Tu energía también se entrena.</h3><p id="quote-description">No se trata de no caer, sino de darte permiso para respirar, levantarte y seguir a tu ritmo.</p><button class="new-quote" type="button" id="quote-button">Otro mensaje ✦</button></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const root = document.documentElement;
+      const moodName = document.querySelector('#mood-name');
+      const statusEmoji = document.querySelector('#status-emoji');
+      const statusTitle = document.querySelector('#status-title');
+      const statusText = document.querySelector('#status-text');
+      const meterFill = document.querySelector('#meter-fill');
+      const meterValue = document.querySelector('#meter-value');
+      const saveButton = document.querySelector('#save-button');
+      const savedMessage = document.querySelector('#saved-message');
+      let selectedMood = document.querySelector('.mood.active');
+
+      document.querySelector('#today').textContent = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+
+      document.querySelectorAll('.mood').forEach((button) => {
+        button.addEventListener('click', () => {
+          selectedMood.classList.remove('active');
+          button.classList.add('active');
+          selectedMood = button;
+          const { name, emoji, level, color, rgb, bg, bg2, message } = button.dataset;
+          root.style.setProperty('--accent', color);
+          root.style.setProperty('--accent-rgb', rgb);
+          root.style.setProperty('--background', bg);
+          root.style.setProperty('--background-2', bg2);
+          moodName.textContent = name;
+          statusEmoji.textContent = emoji;
+          statusTitle.textContent = `Te sientes ${name.toLowerCase()}`;
+          statusText.textContent = message;
+          meterFill.style.width = `${level}%`;
+          meterValue.textContent = `${level}%`;
+          savedMessage.textContent = '';
+        });
+      });
+
+      saveButton.addEventListener('click', () => {
+        const entry = { mood: selectedMood.dataset.name, date: new Date().toISOString() };
+        localStorage.setItem('miPulsoUltimoRegistro', JSON.stringify(entry));
+        savedMessage.textContent = 'Guardado en este dispositivo ✦';
+      });
+
+      const chatForm = document.querySelector('#chat-form');
+      const chatInput = document.querySelector('#chat-input');
+      const chatLog = document.querySelector('#chat-log');
+      const sendButton = document.querySelector('#send-button');
+      const crisisMessage = document.querySelector('#crisis-message');
+      const conversation = [];
+      const crisisPattern = /suicid|matarme|matar\s+me|quiero\s+morir|no\s+quiero\s+vivir|hacerme\s+(daño|dano)|lastimarme|terminar\s+con\s+todo/i;
+
+      function addMessage(role, text) {
+        const message = document.createElement('div');
+        message.className = `message ${role}`;
+        message.textContent = text;
+        chatLog.append(message);
+        chatLog.scrollTop = chatLog.scrollHeight;
+      }
+
+      function setBusy(isBusy) {
+        sendButton.disabled = isBusy;
+        sendButton.textContent = isBusy ? 'Pensando…' : 'Enviar';
+        chatInput.disabled = isBusy;
+      }
+
+      async function sendMessage(text) {
+        const cleanText = text.trim();
+        if (!cleanText) return;
+
+        addMessage('user', cleanText);
+        chatInput.value = '';
+        crisisMessage.classList.remove('visible');
+
+        if (window.location.protocol === 'file:') {
+          addMessage('assistant', 'Para hablar conmigo, abre esta página desde http://localhost:3000. Al abrir index.html directamente como archivo, el servidor de Lumen no está funcionando.');
+          return;
+        }
+
+        if (crisisPattern.test(cleanText)) {
+          addMessage('assistant', 'Gracias por contármelo. Lo más importante ahora es que no pases esto a solas. ¿Puedes contactar a alguien de confianza y decirle exactamente cómo te sientes?');
+          crisisMessage.textContent = 'Si crees que podrías hacerte daño o estás en peligro inmediato, llama ahora mismo al servicio de emergencias de tu zona o ve al centro de urgencias más cercano. Si puedes, quédate cerca de otra persona.';
+          crisisMessage.classList.add('visible');
+          return;
+        }
+
+        conversation.push({ role: 'user', content: cleanText });
+        setBusy(true);
+        try {
+          const response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ messages: conversation.slice(-8) })
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || 'No se pudo conectar con Lumen.');
+          addMessage('assistant', data.reply);
+          conversation.push({ role: 'assistant', content: data.reply });
+        } catch (error) {
+          const message = error.message || '';
+          if (message.includes('OPENAI_API_KEY')) {
+            addMessage('assistant', 'El servidor de Lumen está abierto, pero todavía falta configurar la clave de OpenAI. Revisa las instrucciones del archivo README.md.');
+          } else if (message.includes('Failed to fetch')) {
+            addMessage('assistant', 'No encuentro el servidor de Lumen. Inícialo y abre la página desde http://localhost:3000, no desde el archivo index.html.');
+          } else {
+            addMessage('assistant', message || 'Ahora no puedo responder. Revisa que el servidor siga abierto e inténtalo otra vez.');
+          }
+        } finally {
+          setBusy(false);
+          chatInput.focus();
+        }
+      }
+
+      chatForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        sendMessage(chatInput.value);
+      });
+
+      document.querySelectorAll('.prompt').forEach((button) => {
+        button.addEventListener('click', () => sendMessage(button.textContent));
+      });
+
+      const wellnessTabs = document.querySelectorAll('.wellness-tab');
+      const wellnessPanels = document.querySelectorAll('.tab-panel');
+      wellnessTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const selected = tab.dataset.tab;
+          wellnessTabs.forEach((item) => item.setAttribute('aria-selected', String(item === tab)));
+          wellnessPanels.forEach((panel) => {
+            const isSelected = panel.id === `panel-${selected}`;
+            panel.classList.toggle('active', isSelected);
+            panel.hidden = !isSelected;
+          });
+        });
+      });
+
+      const meditateButton = document.querySelector('#meditate-button');
+      const breathOrb = document.querySelector('#breath-orb');
+      const breathTitle = document.querySelector('#breath-title');
+      const breathCount = document.querySelector('#breath-count');
+      let meditationTimer;
+      let remainingSeconds = 60;
+
+      function stopMeditation(completed = false) {
+        clearInterval(meditationTimer);
+        meditationTimer = undefined;
+        breathOrb.classList.remove('breathing');
+        breathTitle.textContent = completed ? 'Muy bien' : 'Respira';
+        breathCount.textContent = completed ? 'Lo lograste ✦' : '60 segundos';
+        meditateButton.textContent = 'Comenzar un minuto';
+      }
+
+      meditateButton.addEventListener('click', () => {
+        if (meditationTimer) {
+          stopMeditation();
+          return;
+        }
+        remainingSeconds = 60;
+        breathOrb.classList.add('breathing');
+        meditateButton.textContent = 'Terminar práctica';
+        breathTitle.textContent = 'Inhala';
+        breathCount.textContent = '60 segundos';
+        meditationTimer = setInterval(() => {
+          remainingSeconds -= 1;
+          breathTitle.textContent = Math.floor((60 - remainingSeconds) / 4) % 2 === 0 ? 'Inhala' : 'Exhala';
+          breathCount.textContent = `${remainingSeconds} segundos`;
+          if (remainingSeconds <= 0) stopMeditation(true);
+        }, 1000);
+      });
+
+      document.querySelectorAll('.exercise-toggle').forEach((button) => {
+        button.addEventListener('click', () => {
+          const exercise = button.closest('.exercise');
+          const done = exercise.classList.toggle('done');
+          button.textContent = done ? 'Listo ✓' : 'Hecho';
+        });
+      });
+
+      const quotes = [
+        ['Tu energía también se entrena.', 'No se trata de no caer, sino de darte permiso para respirar, levantarte y seguir a tu ritmo.'],
+        ['Hoy basta con avanzar un poco.', 'Un paso pequeño sigue siendo un paso. Cuida tu ritmo y no te compares con el de nadie.'],
+        ['La fuerza no siempre hace ruido.', 'A veces ser fuerte es descansar, pedir ayuda o elegir intentarlo otra vez mañana.'],
+        ['No necesitas ser perfecto para crecer.', 'Cada vez que te escuchas con paciencia, estás construyendo una versión más tranquila de ti.']
+      ];
+      let quoteIndex = 0;
+      document.querySelector('#quote-button').addEventListener('click', () => {
+        quoteIndex = (quoteIndex + 1) % quotes.length;
+        document.querySelector('#quote-text').textContent = quotes[quoteIndex][0];
+        document.querySelector('#quote-description').textContent = quotes[quoteIndex][1];
+      });
+    </script>
+  </body>
+</html>

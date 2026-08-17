@@ -1,0 +1,42 @@
+{
+  "host": "127.0.0.1",
+  "scanned_at": "2026-08-17T12:00:00+00:00",
+  "timeout": 1.0,
+  "workers": 100,
+  "dns": {
+    "requested_host": "127.0.0.1",
+    "canonical_name": "127.0.0.1",
+    "addresses": [
+      "127.0.0.1"
+    ],
+    "error": null
+  },
+  "ports": [
+    {
+      "port": 22,
+      "state": "closed",
+      "service": "ssh",
+      "error": null
+    },
+    {
+      "port": 80,
+      "state": "open",
+      "service": "http",
+      "error": null
+    },
+    {
+      "port": 443,
+      "state": "closed",
+      "service": "https",
+      "error": null
+    }
+  ],
+  "summary": {
+    "open": 1,
+    "closed": 2,
+    "filtered": 0,
+    "error": 0,
+    "scanned": 3
+  },
+  "duration_seconds": 0.0234
+}
